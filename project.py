@@ -1091,8 +1091,8 @@ hr { margin: var(--s-5) 0 !important; }
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 20px rgba(255,159,10,0.4);
 }
 
-/* ---------- navigation: five items ---------- */
-.navigation-bar { grid-template-columns: repeat(var(--nav-cols, 5), 1fr) !important; }
+/* ---------- navigation: seven items ---------- */
+.navigation-bar { grid-template-columns: repeat(var(--nav-cols, 7), 1fr) !important; }
 .navigation-link { transition: background 0.25s ease, transform 0.3s var(--spring), color 0.2s ease; }
 .navigation-link:active { transform: scale(0.93); }
 
@@ -1707,13 +1707,14 @@ def nav_link(anchor_id, label):
 
 
 # Once signed in, the Profile section is gone from the page entirely.
-# The game is included in both the top navigation and the home portal cards.
+# The game, To do list and Money Manager are included in both the top
+# navigation and the home portal cards.
 profile_nav_item = (
     ""
     if st.session_state.profile_complete
     else '<a class="navigation-link" href="#profile" data-smooth="profile">Profile</a>'
 )
-nav_column_count = 5 if st.session_state.profile_complete else 6
+nav_column_count = 7 if st.session_state.profile_complete else 8
 
 nav_items = "".join(
     item
@@ -1724,6 +1725,8 @@ nav_items = "".join(
         nav_link("grading", "Grades"),
         nav_link("quiz-maker", "Quiz"),
         nav_link("number-game", "Guess Game"),
+        nav_link("todo", "To do"),
+        nav_link("money", "Money"),
     )
     if item
 )
@@ -1919,7 +1922,7 @@ if not st.session_state.profile_complete:
                     <div class="profile-brand-kicker">Student workspace</div>
                     <div class="profile-brand-title">Everything you need, in one place.</div>
                     <div class="profile-brand-text">
-                        Set up your profile to unlock your calculator, grades, and quiz tools.
+                        Set up your profile to unlock your calculator, grades, quiz, to do list, and money tools.
                     </div>
                     <img class="profile-picture" src="{profile_picture}" alt="Student using Essentials" />
                 </div>
@@ -2048,6 +2051,19 @@ _game_art = (
     '</div><div class="game-range"><span>0</span><i></i><span>1000</span></div>'
     '<div class="game-pills"><b> EASY </b><b> EXPERT </b><b> LEGEND </b></div></div>'
 )
+_todo_art = (
+    '<div class="portal-art art-todo">'
+    '<div class="t done"><b>✓</b><span>Finish homework</span></div>'
+    '<div class="t done"><b>✓</b><span>Read chapter 4</span></div>'
+    '<div class="t"><b></b><span>Study for the quiz</span></div>'
+    '<div class="bar"><i></i></div></div>'
+)
+_money_art = (
+    '<div class="portal-art art-money">'
+    '<div class="lbl">Remaining balance</div><div class="amt">Rp 85 000</div>'
+    '<div class="row"><span>Allowance</span><b class="in">Rp. + 100 000</b></div>'
+    '<div class="row"><span>Lunch</span><b class="out">Rp. - 15 000</b></div></div>'
+)
 
 
 def _portal(i, href, eyebrow, title, copy, sub, art, light=False):
@@ -2078,6 +2094,12 @@ st.markdown(
     + _portal(3, "number-game", "Test your luck", "Guess the Number",
               "Find the computer's secret number.",
               "Five difficulty levels. Your attempts, your challenge.", _game_art, light=True)
+    + _portal(4, "todo", "Stay on track", "To do List",
+              "Add tasks, confirm them, and tick them off.",
+              "A progress bar shows how much is done.", _todo_art)
+    + _portal(5, "money", "Student budget", "Money Manager",
+              "Track your allowance and what you spend.",
+              "Export your data as CSV or JSON.", _money_art, light=True)
     + "</div>",
     unsafe_allow_html=True,
 )
@@ -2933,8 +2955,7 @@ with play_col:
 
 
 # ==========================================================
-# PASTE THIS BLOCK AT THE VERY END OF YOUR FILE
-# (after the Guess the Number section)
+# TO DO LIST + MONEY MANAGER
 # ==========================================================
 
 import csv  # noqa: F401  (kept for easy CSV tweaks)
@@ -3003,6 +3024,22 @@ st.markdown(
 }
 .art-money .row b.in { color: #1f9d4a; }
 .art-money .row b.out { color: #d93a30; }
+
+/* ---------- mobile: seven nav links scroll sideways instead of squeezing ---------- */
+@media (max-width: 768px) {
+    .navigation-bar {
+        display: flex !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .navigation-bar::-webkit-scrollbar { display: none; }
+    .navigation-link {
+        flex: 0 0 auto;
+        padding: 9px 12px !important;
+        font-size: 0.78rem !important;
+    }
+}
 </style>
 """,
     unsafe_allow_html=True,
